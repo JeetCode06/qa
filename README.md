@@ -1,10 +1,10 @@
 # Quiz Arena
 
-[![tests](https://github.com/JeetCode06/quiz-arena/actions/workflows/test.yml/badge.svg)](https://github.com/JeetCode06/quiz-arena/actions/workflows/test.yml)
+[![tests](https://github.com/JeetCode06/qa/actions/workflows/test.yml/badge.svg)](https://github.com/JeetCode06/qa/actions/workflows/test.yml)
 
 A real-time multiplayer quiz platform. A host builds a quiz, shares a 6-character room code, and runs the game; players answer on their own devices against a synced countdown, with scores and a live leaderboard updated over WebSockets. Built for the CSEA Inductions 2026 web development task (Real-Time Multiplayer Quiz Platform, advanced).
 
-**Live:** https://quiz-arena.onrender.com (free tier: the first visit after a quiet spell can take up to a minute)
+**Live:** https://quiz-arena-9k3k.onrender.com (free tier: the first visit after a quiet spell can take up to a minute)
 
 ## How a game works
 
