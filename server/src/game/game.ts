@@ -11,9 +11,12 @@ import {
   type PlayerView,
   type Question,
   type Quiz,
+  type GameReport,
+  type QuestionReport,
   type Standing,
 } from "@quiz/shared";
 import type { Player } from "../rooms";
+import { buildReport, summariseQuestion, type AnswerRecord } from "./report";
 import { answerPoints, isCorrect, streakBonus } from "./scoring";
 
 /** Side effects the game needs from the networking layer. */
@@ -66,6 +69,9 @@ export class QuizGame {
   private gameOverReason: GameOverReason | null = null;
   /** Correct answers per player in this game, for the final standings and history. */
   private readonly correctCounts = new Map<string, number>();
+  /** One summary per closed question, for the post-game report. */
+  private readonly questionReports: QuestionReport[] = [];
+  private report: GameReport | null = null;
 
   private deadline: number | null = null;
   private phaseDuration: number | null = null;
@@ -140,6 +146,7 @@ export class QuizGame {
       settings: { ...this.currentSettings },
       phaseEndsIn: this.remaining(now),
       phaseDuration: this.phaseDuration,
+      report: this.phase === "gameOver" ? this.report : null,
     };
   }
 
@@ -185,6 +192,8 @@ export class QuizGame {
       player.streak = 0;
     }
     this.correctCounts.clear();
+    this.questionReports.length = 0;
+    this.report = null;
     this.standings = null;
     this.gameOverReason = null;
     this.questionIndex = -1;
@@ -233,6 +242,7 @@ export class QuizGame {
     this.questionIndex = -1;
     this.standings = null;
     this.gameOverReason = null;
+    this.report = null;
     this.answers.clear();
     this.results.clear();
     for (const player of this.players.values()) {
@@ -319,9 +329,16 @@ export class QuizGame {
     if (this.phase !== "question" || !question) return;
 
     const limitMs = question.timeLimitSec * 1000;
+    const records: AnswerRecord[] = [];
     for (const player of this.participants()) {
       const answer = this.answers.get(player.id);
       const correct = answer ? isCorrect(answer.choices, question.correct) : false;
+      records.push({
+        nickname: player.nickname,
+        answered: Boolean(answer),
+        correct,
+        timeMs: answer ? Math.max(0, limitMs - answer.timeLeftMs) : null,
+      });
       let points = 0;
       if (correct && answer) {
         player.streak += 1;
@@ -334,6 +351,7 @@ export class QuizGame {
       this.results.set(player.id, { correct, points, streak: player.streak });
     }
     this.answerCounts = this.countAnswers(question);
+    this.questionReports.push(summariseQuestion(question.text, records));
 
     const last = this.questionIndex >= (this.quiz?.questions.length ?? 0) - 1;
     this.setPhase("reveal", this.currentSettings.revealTimeSec, () =>
@@ -352,6 +370,7 @@ export class QuizGame {
     this.phase = "gameOver";
     this.gameOverReason = reason;
     this.standings = this.rank();
+    this.report = buildReport(this.questionReports);
     this.answers.clear();
     if (this.quiz) this.hooks.onGameOver?.(this.standings, reason, this.quiz);
   }

@@ -88,7 +88,7 @@ function renderRecent(): void {
         createEl("span", { className: "recent-title", text: game.quizTitle }),
         createEl("span", {
           className: "recent-meta",
-          text: `🏆 ${game.winner} (${game.winnerScore.toLocaleString()}) · ${game.playerCount} player${game.playerCount === 1 ? "" : "s"} · ${timeAgo(game.finishedAt)}`,
+          text: `Won by ${game.winner} with ${game.winnerScore.toLocaleString()}. ${game.playerCount} player${game.playerCount === 1 ? "" : "s"}, ${timeAgo(game.finishedAt)}.`,
         }),
       );
       return li;

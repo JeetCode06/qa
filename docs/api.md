@@ -51,7 +51,7 @@ A `Question` is `{ kind: "single" | "multiple" | "truefalse", text, options: str
 | `game:you` | `{ questionIndex, answer, result }` | one player: their own answer, and their result after the reveal |
 | `game:host` | `{ questionIndex, correct, liveCounts }` | the host only |
 
-`game` in `RoomState` holds the phase, the current question **without its answer**, who has answered (not what), and, only at the reveal, the correct options and how many picked each. `phaseEndsIn` is the milliseconds left as measured on the server; clients count down from when they receive it.
+`game` in `RoomState` holds the phase, the current question **without its answer**, who has answered (not what), and, only at the reveal, the correct options and how many picked each. At game over it also holds `report`: per question, how many could answer, answered and got it right, the average answer time and the fastest right answer, plus the overall accuracy, the hardest and easiest questions and the quickest right answer. `phaseEndsIn` is the milliseconds left as measured on the server; clients count down from when they receive it.
 
 ## HTTP
 

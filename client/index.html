@@ -3,52 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quiz Arena · live multiplayer quizzes</title>
+    <title>Quiz Arena: live multiplayer quizzes</title>
     <meta name="description" content="Host a quiz, share a room code, and race your friends in real time. Free, no sign-up." />
-    <meta name="theme-color" content="#141b3d" />
+    <meta name="theme-color" content="#fbfbf9" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body data-view="lobby">
-    <header class="topbar">
-      <a class="logo" href="/" aria-label="Quiz Arena home"><span class="logo-mark" aria-hidden="true">?</span>Quiz Arena</a>
+    <header class="masthead">
+      <a class="logo" href="/" aria-label="Quiz Arena home"><span class="logo-mark" aria-hidden="true"></span>Quiz Arena</a>
       <span id="connection-status" class="status" data-state="connecting">Connecting…</span>
     </header>
 
     <main class="container">
       <section id="lobby-view" class="lobby" aria-labelledby="lobby-title">
-        <div class="card lobby-main">
-          <h1 id="lobby-title" class="hero">Host a quiz.<br /><span>Race your friends, live.</span></h1>
+        <div class="lobby-main">
+          <h1 id="lobby-title" class="hero">Host a quiz, or join one</h1>
+          <p class="lede">Write your questions, share the room code, and everyone answers on their own phone. Right answers score more the faster they come in.</p>
           <p id="wake-notice" class="banner" role="status" hidden>
-            Waking up the game server… It sleeps when nobody is playing, so the first visit can take up to a minute.
+            Waking up the game server. It sleeps when nobody is playing, so the first visit can take up to a minute.
           </p>
-          <form id="lobby-form" class="stack" novalidate>
+          <form id="lobby-form" class="lobby-form" novalidate>
             <label class="field">
-              <span>Your nickname</span>
+              <span class="field-label">Your name</span>
               <span class="nickname-row">
                 <span id="avatar-preview" class="avatar-slot"></span>
                 <input id="nickname-input" name="nickname" maxlength="20" autocomplete="nickname" required />
               </span>
             </label>
 
-            <details class="create-options">
-              <summary>Room password (optional)</summary>
-              <input id="create-password" type="password" maxlength="50" autocomplete="new-password" aria-label="Room password for the new room" placeholder="Leave empty for no password" />
-            </details>
-            <button id="create-button" type="submit" class="button primary big">Host a quiz</button>
+            <div class="host-block">
+              <button id="create-button" type="submit" class="button primary big">Host a quiz</button>
+              <details class="create-options">
+                <summary>Add a room password</summary>
+                <input id="create-password" type="password" maxlength="50" autocomplete="new-password" aria-label="Room password for the new room" placeholder="Leave empty for no password" />
+              </details>
+            </div>
 
-            <p class="divider"><span>or join a game</span></p>
-
-            <div class="field">
-              <label for="code-input">Room code</label>
+            <div class="join-block">
+              <label class="field-label" for="code-input">Or join with a room code</label>
               <div class="row">
-                <input id="code-input" name="code" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" class="code-input" />
+                <input id="code-input" name="code" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" class="code-input" placeholder="ABC123" />
                 <button id="join-button" type="button" class="button">Join</button>
                 <button id="watch-button" type="button" class="button ghost" title="Join as a spectator">Watch</button>
               </div>
-            </div>
-            <div id="join-password-row" class="field" hidden>
-              <label for="join-password">This room has a password</label>
-              <input id="join-password" type="password" maxlength="50" autocomplete="off" />
+              <div id="join-password-row" class="field" hidden>
+                <label class="field-label" for="join-password">This room has a password</label>
+                <input id="join-password" type="password" maxlength="50" autocomplete="off" />
+              </div>
             </div>
 
             <p id="lobby-error" class="error" role="alert" hidden></p>
@@ -56,21 +57,21 @@
         </div>
 
         <div class="lobby-side">
-          <section class="card" aria-labelledby="public-rooms-title">
+          <section class="side-section" aria-labelledby="public-rooms-title">
             <h2 id="public-rooms-title" class="section-title">Open rooms</h2>
             <ul id="public-room-list" class="public-room-list" aria-live="polite"></ul>
             <p id="public-rooms-empty" class="muted">No public rooms right now. Host one and make it public in the room settings.</p>
           </section>
 
-          <section class="card" aria-labelledby="leaderboard-title">
+          <section class="side-section" aria-labelledby="leaderboard-title">
             <h2 id="leaderboard-title" class="section-title">Top players</h2>
-            <table id="leaderboard-table" class="leaderboard-table" hidden>
+            <table id="leaderboard-table" class="marksheet" hidden>
               <thead>
                 <tr>
-                  <th scope="col">#</th>
+                  <th scope="col" class="rank">Rank</th>
                   <th scope="col">Player</th>
                   <th scope="col" class="num" title="Games won">Wins</th>
-                  <th scope="col" class="num" title="Share of questions answered correctly">Acc.</th>
+                  <th scope="col" class="num" title="Share of questions answered correctly">Accuracy</th>
                   <th scope="col" class="num">Points</th>
                 </tr>
               </thead>
@@ -79,7 +80,7 @@
             <p id="leaderboard-status" class="muted">Loading…</p>
           </section>
 
-          <section class="card" aria-labelledby="recent-title">
+          <section class="side-section" aria-labelledby="recent-title">
             <h2 id="recent-title" class="section-title">Recent games</h2>
             <ul id="recent-list" class="recent-list"></ul>
             <p id="recent-status" class="muted">Loading…</p>
@@ -88,16 +89,16 @@
       </section>
 
       <section id="room-view" class="room" aria-labelledby="room-title" hidden>
-        <div class="card room-bar">
-          <div>
-            <p class="eyebrow">Room code</p>
+        <div class="room-bar">
+          <div class="room-id">
+            <p class="field-label">Room code</p>
             <h1 id="room-title" class="room-code"></h1>
             <p id="room-subtitle" class="room-subtitle"></p>
           </div>
-          <div class="row wrap">
+          <div class="room-actions">
             <button id="role-button" type="button" class="button ghost"></button>
             <button id="copy-link-button" type="button" class="button">
-              <span class="when-idle">Copy invite link</span><span class="when-copied">Copied!</span>
+              <span class="when-idle">Copy invite link</span><span class="when-copied">Copied</span>
             </button>
             <button id="leave-button" type="button" class="button danger">Leave</button>
           </div>
@@ -107,25 +108,24 @@
         <p id="reconnect-banner" class="banner" role="status" hidden>Connection lost. Reconnecting…</p>
 
         <div class="room-layout">
-          <aside class="card players-panel" aria-labelledby="players-title">
+          <aside class="players-panel" aria-labelledby="players-title">
             <p id="host-line" class="host-line"></p>
-            <h2 id="players-title" class="section-title">Players <span id="player-count" class="muted"></span></h2>
+            <h2 id="players-title" class="section-title">Players <span id="player-count" class="count"></span></h2>
             <ul id="player-list" class="player-list"></ul>
             <p id="players-empty" class="muted small">No players yet. Share the code or the invite link.</p>
             <div id="spectators" hidden>
-              <h3 class="section-title small">Watching <span id="spectator-count" class="muted"></span></h3>
+              <h3 class="section-title small">Watching <span id="spectator-count" class="count"></span></h3>
               <ul id="spectator-list" class="player-list compact"></ul>
             </div>
           </aside>
 
           <div class="stage-col">
-            <div id="host-controls" class="card host-controls" role="toolbar" aria-label="Host controls" hidden>
-              <span class="host-controls-label">Host controls</span>
+            <div id="host-controls" class="host-controls" role="toolbar" aria-label="Host controls" hidden>
               <button id="pause-button" type="button" class="button"></button>
               <button id="skip-button" type="button" class="button"></button>
               <button id="end-button" type="button" class="button danger">End game</button>
             </div>
-            <section id="stage" class="card stage" aria-live="polite">
+            <section id="stage" class="stage" aria-live="polite">
               <div class="stage-head">
                 <span id="stage-label" class="stage-label"></span>
                 <span id="answered-label" class="answered-label"></span>

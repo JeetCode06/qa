@@ -240,3 +240,37 @@ describe("QuizGame", () => {
     assert.equal(game.setQuiz({ ...QUIZ, title: "Other" }), false);
   });
 });
+
+describe("QuizGame report", () => {
+  beforeEach(() => mock.timers.enable({ apis: ["setTimeout", "Date"] }));
+  afterEach(() => mock.timers.reset());
+
+  test("is built from the questions played and only shown at game over", () => {
+    const { game } = setup();
+    startAtFirstQuestion(game);
+    mock.timers.tick(2000);
+    game.submitAnswer("ann", 0, [1]); // right after 2 s
+    mock.timers.tick(1000);
+    game.submitAnswer("ben", 0, [0]); // wrong after 3 s; everyone answered, so it closes
+    assert.equal(game.toState().report, null);
+    mock.timers.tick(5000 + 5000); // reveal, standings
+    game.submitAnswer("ann", 1, [0, 1]);
+    game.end();
+
+    const report = game.toState().report;
+    assert.ok(report);
+    assert.equal(report.questions.length, 1, "the unfinished second question is left out");
+    assert.deepEqual(report.questions[0], {
+      prompt: "2+2?",
+      seated: 2,
+      answered: 2,
+      correct: 1,
+      avgTimeMs: 2500,
+      fastest: { nickname: "ann", timeMs: 2000 },
+    });
+    assert.equal(report.accuracy, 50);
+
+    game.returnToLobby();
+    assert.equal(game.toState().report, null);
+  });
+});

@@ -189,7 +189,7 @@ export function createEditor(handlers: EditorHandlers) {
     passwordStatus,
   );
 
-  const startButton = button("Start game", "button go big", () => handlers.onStart());
+  const startButton = button("Start game", "button primary big", () => handlers.onStart());
   const startHint = createEl("p", { className: "muted small start-hint" });
 
   function toggle(label: string, onChange: (on: boolean) => void) {
@@ -320,7 +320,7 @@ export function createEditor(handlers: EditorHandlers) {
     const card = createEl("li", { className: "question-card" });
     const top = createEl("div", { className: "question-top" });
     top.append(
-      createEl("span", { className: "question-number", text: `Q${index + 1}` }),
+      createEl("span", { className: "question-no", text: String(index + 1) }),
       select(["single", "multiple", "truefalse"] as const, q.kind, (k) => KIND_LABELS[k], (kind) => {
         const keep = q.kind !== "truefalse" && kind !== "truefalse";
         Object.assign(q, { kind, options: keep ? q.options : kind === "truefalse" ? [...TRUE_FALSE_OPTIONS] : ["", "", "", ""], correct: [q.correct[0] ?? 0] });
@@ -355,9 +355,9 @@ export function createEditor(handlers: EditorHandlers) {
 
     const options = createEl("div", { className: "option-editor" });
     q.options.forEach((value, i) => {
-      const row = createEl("div", { className: `option-row shape-${i}` });
+      const row = createEl("div", { className: "option-row" });
       const isCorrect = q.correct.includes(i);
-      const mark = button(isCorrect ? "✓" : "", `correct-toggle${isCorrect ? " on" : ""}`, () => {
+      const mark = button(String.fromCharCode(65 + i), `correct-toggle${isCorrect ? " on" : ""}`, () => {
         if (q.kind === "multiple") q.correct = isCorrect ? q.correct.filter((c) => c !== i) : [...q.correct, i].sort();
         else q.correct = [i];
         renderList();
@@ -390,7 +390,7 @@ export function createEditor(handlers: EditorHandlers) {
         changed();
       }));
     }
-    const hint = createEl("p", { className: "muted small", text: q.kind === "multiple" ? "Tick every correct option. Players must pick exactly those." : "Tick the correct option." });
+    const hint = createEl("p", { className: "muted small", text: q.kind === "multiple" ? "Fill in the bubble of every correct option. Players must pick exactly those." : "Fill in the bubble of the correct option." });
     card.append(top, text, image, options, hint);
     return card;
   }

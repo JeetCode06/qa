@@ -72,14 +72,14 @@ export function renderPublicRooms(rooms: PublicRoomSummary[]): void {
     ...rooms.map((room) => {
       const li = createEl("li", { className: "public-room" });
       const info = createEl("div", { className: "public-room-info" });
-      const watching = room.spectatorCount > 0 ? ` · ${room.spectatorCount} watching` : "";
+      const watching = room.spectatorCount > 0 ? `, ${room.spectatorCount} watching` : "";
       const title = createEl("span", { className: "public-room-host", text: room.quizTitle ?? `${room.hostName}'s room` });
-      if (room.hasPassword) title.prepend(createEl("span", { className: "lock", text: "🔒 " }));
+      if (room.hasPassword) title.append(createEl("span", { className: "tag", text: "Password" }));
       info.append(
         title,
         createEl("span", {
           className: "public-room-meta",
-          text: `Host ${room.hostName} · ${room.playerCount}/${room.maxPlayers} players${watching} · ${phaseLabel(room)}`,
+          text: `Hosted by ${room.hostName}. ${room.playerCount} of ${room.maxPlayers} players${watching}. ${phaseLabel(room)}.`,
         }),
       );
       const actions = createEl("div", { className: "public-room-actions" });

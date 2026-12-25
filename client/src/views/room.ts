@@ -121,13 +121,22 @@ export function hideRoom(): void {
   disarmKick();
 }
 
+/** The room code in boxed cells, like the roll-number grid on an answer sheet. */
+function renderCode(code: string): void {
+  if (codeEl.dataset.code === code) return;
+  codeEl.dataset.code = code;
+  codeEl.setAttribute("aria-label", `Room code ${code.split("").join(" ")}`);
+  codeEl.replaceChildren(...code.split("").map((ch) => createEl("span", { className: "code-cell", text: ch })));
+}
+
 export function renderRoom(state: RoomState, selfId: string): void {
   lastRender = { state, selfId };
   currentCode = state.code;
   const { game } = state;
   const selfIsHost = state.hostId === selfId;
-  codeEl.textContent = state.code;
-  subtitle.textContent = [game.quizTitle ?? "No quiz loaded yet", state.hasPassword ? "🔒 password" : ""].filter(Boolean).join(" · ");
+  renderCode(state.code);
+  subtitle.replaceChildren(createEl("span", { text: game.quizTitle ?? "No quiz loaded yet" }));
+  if (state.hasPassword) subtitle.append(createEl("span", { className: "tag", text: "Password" }));
 
   const host = state.players.find((p) => p.isHost);
   hostLine.replaceChildren();
@@ -178,13 +187,13 @@ function renderMember(member: PlayerPublic, state: RoomState, selfId: string, is
     if (!previousAnswered.has(member.id)) li.classList.add("just-answered");
   }
 
-  if (isPlayer) li.append(createEl("span", { className: "player-rank", text: game.phase === "lobby" || !rank ? "" : `#${rank}` }));
+  if (isPlayer) li.append(createEl("span", { className: "player-rank", text: game.phase === "lobby" || !rank ? "" : String(rank) }));
   li.append(createAvatar(member.nickname, isPlayer ? "avatar" : "avatar small"));
   li.append(createEl("span", { className: "player-name", text: member.nickname }));
 
   const badges = createEl("span", { className: "badges" });
-  if (answered) badges.append(createEl("span", { className: "badge answered", text: "✓ Answered" }));
-  if (isPlayer && member.streak >= 2) badges.append(createEl("span", { className: "badge streak", text: `🔥 ${member.streak}` }));
+  if (answered) badges.append(createEl("span", { className: "badge answered", text: "Answered" }));
+  if (isPlayer && member.streak >= 2) badges.append(createEl("span", { className: "badge streak", text: `${member.streak} in a row` }));
   if (member.id === selfId) badges.append(createEl("span", { className: "badge", text: "You" }));
   if (!member.connected) badges.append(createEl("span", { className: "badge offline", text: "Offline" }));
   li.append(badges);

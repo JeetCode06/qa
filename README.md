@@ -12,7 +12,7 @@ A real-time multiplayer quiz platform. A host builds a quiz, shares a 6-characte
 2. **Players** join with the code or the invite link. Spectators can *Watch* instead.
 3. The host presses *Start*. Everyone gets a 3-second "get ready", then each question appears **for everyone at the same moment** with a countdown.
 4. Players answer once. As soon as everyone has answered, or time runs out, the correct answer is revealed with how many picked each option, then the standings.
-5. After the last question: a podium and final standings. The result is saved to the all-time leaderboard and the recent games list.
+5. After the last question: the winner, the final standings and a question-by-question report. The result is saved to the all-time leaderboard and the recent games list.
 
 ## Requirements → where they are
 
@@ -34,8 +34,8 @@ A real-time multiplayer quiz platform. A host builds a quiz, shares a 6-characte
 | Spectator mode | ✅ Join or switch to *Watch*; spectators see everything but can't answer |
 | Private and public rooms with password protection | ✅ Public rooms are listed on the home screen; any room can have a password (stored as a salted scrypt hash, compared in constant time) |
 | Different question formats: multiple-select, true/false, image-based | ✅ All three: "Multiple choice", "Pick several" (must pick exactly the correct set), "True or false", and an optional https image on any question |
-| Quiz history, player statistics, analytics | ✅ Finished games are saved (PostgreSQL in production, SQLite locally). The home screen shows the all-time leaderboard (wins, accuracy, total points) and recent games |
-| Animations and indicators showing who has answered | ✅ Players get a ✓ *Answered* badge the moment they answer; answer counts, score bumps, streaks, standings and the podium are animated (and turned off for people who prefer reduced motion) |
+| Quiz history, player statistics, analytics | ✅ Finished games are saved (PostgreSQL in production, SQLite locally). The home screen shows the all-time leaderboard (wins, accuracy, total points) and recent games. After every game, everyone sees a report on each question: how many got it right, the average answer time and the fastest right answer, plus the hardest and easiest questions (`server/src/game/report.ts`) |
+| Animations and indicators showing who has answered | ✅ A filled-in bubble appears next to each player the moment they answer. Picked answers fill in like pencil, a red pen circles the right answer at the reveal, and scores bump when they change. Motion is turned off for people who prefer reduced motion |
 | Host controls: pause, resume, skip, remove participants | ✅ All of them. Pausing stops the clock exactly; resuming gives back the time that was left |
 | Redis session management for horizontal scaling | ❌ Not done: one instance keeps rooms in memory. See *Scaling* below for how it would work |
 | Dockerfile and docker-compose.yml | ✅ `docker compose up --build` runs the app with PostgreSQL |
@@ -109,9 +109,9 @@ With Docker instead: `docker compose up --build`, then open http://localhost:300
 
 ## Tests
 
-`npm test` runs 80 tests with Node's built-in test runner:
+`npm test` runs 85 tests with Node's built-in test runner:
 
-- **Quiz engine:** answers once only, host and spectators can't answer, late answers refused, the question closes when everyone has answered, scoring and streaks, pause and resume keep the exact time, skip and end, a dropped connection doesn't close a question.
+- **Quiz engine:** answers once only, host and spectators can't answer, late answers refused, the question closes when everyone has answered, scoring and streaks, pause and resume keep the exact time, skip and end, a dropped connection doesn't close a question, and the post-game report.
 - **Integration:** starts the real server and plays a whole game with four Socket.IO clients: cheating attempts, a player dropping mid-question and reclaiming their seat, pause, and the result reaching the leaderboard API. Password rooms too.
 - Quiz validation, rooms and passwords, rate limits, the profanity filter, and every storage backend (PostgreSQL when `TEST_DATABASE_URL` is set). GitHub Actions runs all of it on every push.
 

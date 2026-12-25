@@ -1,5 +1,4 @@
-import "@fontsource-variable/fredoka";
-import "@fontsource-variable/nunito";
+import "@fontsource-variable/archivo/wdth.css";
 import "./style.css";
 import {
   ACK_TIMEOUT_MS,

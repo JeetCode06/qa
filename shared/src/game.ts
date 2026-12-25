@@ -69,6 +69,33 @@ export interface GameState {
   /** Milliseconds left in the current phase, as measured on the server when this state was sent. */
   phaseEndsIn: number | null;
   phaseDuration: number | null;
+  /** How the game went, question by question. Only at game over. */
+  report: GameReport | null;
+}
+
+/** One closed question in the post-game report. */
+export interface QuestionReport {
+  prompt: string;
+  /** Players who could answer when it closed. */
+  seated: number;
+  answered: number;
+  correct: number;
+  /** Average time taken by the players who answered, in ms. */
+  avgTimeMs: number | null;
+  /** The quickest correct answer. */
+  fastest: { nickname: string; timeMs: number } | null;
+}
+
+export interface GameReport {
+  questions: QuestionReport[];
+  /** Correct answers out of every chance to answer, as a whole percent. */
+  accuracy: number | null;
+  /** Index of the question the fewest players got right; null with fewer than two questions. */
+  hardest: number | null;
+  /** Index of the question the most players got right; null with fewer than two questions. */
+  easiest: number | null;
+  /** The fastest correct answer of the whole game. */
+  quickest: { nickname: string; questionIndex: number; timeMs: number } | null;
 }
 
 /** Private to one player: their own answer and result. Sent only to that player. */
