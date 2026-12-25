@@ -1,0 +1,27 @@
+# One command for the whole stack: `docker compose up --build`, then open http://localhost:3001
+services:
+  app:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgres://quiz:quiz@db:5432/quiz
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: quiz
+      POSTGRES_PASSWORD: quiz
+      POSTGRES_DB: quiz
+    volumes:
+      - quiz-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quiz"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  quiz-data:

@@ -1,0 +1,19 @@
+# Render Blueprint: one web service runs the game server and serves the built client.
+# In the Render dashboard: New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: quiz-arena
+    runtime: node
+    region: singapore
+    plan: free
+    # --include=dev: the build needs TypeScript, Vite and tsup, which are dev dependencies.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Neon (or any PostgreSQL) connection string, for history that survives redeploys.
+      - key: DATABASE_URL
+        sync: false
